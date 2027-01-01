@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101010">
+  <title>BASTOB GOLPO SHOP</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#"><span class="brand-mark">BGS</span><span>BASTOB GOLPO SHOP<small>STYLE • TRUST • QUALITY</small></span></a>
+    <nav><a href="#shop">Shop</a><a href="#about">About</a><button id="cart-open" class="outline">কার্ট <b id="cart-count">0</b></button><button id="admin-open" class="gold">Admin</button></nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">WELCOME TO BASTOB GOLPO SHOP</p>
+        <h1>আপনার পছন্দের<br><em>বিশ্বস্ত ঠিকানা</em></h1>
+        <p>নারী ও পুরুষের পছন্দের পোশাক—এক জায়গায়।</p>
+        <a class="gold link-button" href="#shop">কেনাকাটা শুরু করুন</a>
+      </div>
+      <div class="hero-art"><div class="hero-circle">BGS</div><span>NEW COLLECTION</span></div>
+    </section>
+
+    <section id="shop" class="shop-section">
+      <div class="section-heading"><div><p class="eyebrow">OUR COLLECTION</p><h2>জনপ্রিয় পণ্য</h2></div><span id="product-total" class="muted">পণ্য লোড হচ্ছে…</span></div>
+      <div class="toolbar">
+        <input id="search" type="search" placeholder="পণ্যের নাম লিখে খুঁজুন">
+        <select id="category"><option value="all">সব পণ্য</option><option value="পুরুষ">পুরুষ</option><option value="নারী">নারী</option></select>
+      </div>
+      <div id="products" class="product-grid"><div class="empty">পণ্য লোড হচ্ছে…</div></div>
+    </section>
+
+    <section id="about" class="about"><p class="eyebrow">BASTOB GOLPO SHOP</p><h2>কেনাকাটায় বিশ্বাস, পছন্দে স্বাচ্ছন্দ্য।</h2><p>পণ্যের বিস্তারিত জানতে বা অর্ডার করতে WhatsApp-এ যোগাযোগ করুন।</p><a class="outline link-button" href="https://wa.me/8801319953864" target="_blank" rel="noopener">WhatsApp-এ যোগাযোগ</a></section>
+  </main>
+
+  <footer>© <span id="year"></span> BASTOB GOLPO SHOP. সর্বস্বত্ব সংরক্ষিত।</footer>
+
+  <div id="cart-modal" class="modal hidden"><div class="modal-card"><button class="close" data-close="cart-modal">×</button><p class="eyebrow">YOUR CART</p><h2>আপনার কার্ট</h2><div id="cart-items"></div><div class="cart-total">মোট: ৳<b id="cart-total">0</b></div><form id="checkout-form" class="form-grid"><h3>অর্ডারের তথ্য</h3><input name="customer_name" placeholder="আপনার নাম" required maxlength="80"><input name="phone" placeholder="মোবাইল নম্বর" required maxlength="20"><textarea name="address" placeholder="সম্পূর্ণ ঠিকানা" required maxlength="500"></textarea><button class="gold" type="submit">অর্ডার নিশ্চিত করুন</button><p class="muted small">অর্ডার জমা হলে আমরা যোগাযোগ করব।</p></form></div></div>
+
+  <div id="admin-modal" class="modal hidden"><div class="modal-card admin-card"><button class="close" data-close="admin-modal">×</button><p class="eyebrow">STORE MANAGEMENT</p><h2>Admin Panel</h2>
+    <div id="login-area"><p class="muted">অ্যাডমিন অ্যাকাউন্ট দিয়ে লগইন করুন।</p><form id="login-form" class="form-grid"><input name="email" type="email" placeholder="Admin email" required><input name="password" type="password" placeholder="Password" required><button class="gold" type="submit">লগইন</button></form></div>
+    <div id="dashboard" class="hidden">
+      <div class="admin-actions"><span id="admin-email" class="muted"></span><button id="logout" class="outline">লগআউট</button></div>
+      <h3 id="product-form-title">নতুন পণ্য যোগ করুন</h3>
+      <form id="product-form" class="form-grid">
+        <input name="name" placeholder="পণ্যের নাম" required maxlength="150">
+        <select name="category" required><option value="পুরুষ">পুরুষ</option><option value="নারী">নারী</option></select>
+        <div class="two"><input name="price" type="number" min="0" step="0.01" placeholder="বিক্রয় মূল্য" required><input name="old_price" type="number" min="0" step="0.01" placeholder="আগের মূল্য (ঐচ্ছিক)"></div>
+        <textarea name="details" placeholder="পণ্যের বিবরণ"></textarea>
+        <input name="stock" type="number" min="0" step="1" value="0" placeholder="স্টক সংখ্যা">
+        <label class="file-label">পণ্যের ছবি <input name="image" type="file" accept="image/*"></label>
+        <button class="gold" type="submit">পণ্য সংরক্ষণ করুন</button><button id="cancel-edit" type="button" class="outline hidden">এডিট বাতিল</button>
+      </form>
+      <h3>পণ্য তালিকা</h3><div id="admin-products"></div>
+      <h3>সাম্প্রতিক অর্ডার</h3><div id="admin-orders"></div>
+    </div>
+    <p id="admin-message" class="notice" role="status"></p>
+  </div></div>
+  <div id="toast" class="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
