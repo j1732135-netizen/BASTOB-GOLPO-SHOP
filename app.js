@@ -1,7 +1,7 @@
 // Supabase project settings: paste ONLY the Project URL and anon/public key here.
 // Never paste a service_role key into this file.
-const SUPABASE_URL = "PASTE_YOUR_SUPABASE_PROJECT_URL";
-const SUPABASE_ANON_KEY = "PASTE_YOUR_SUPABASE_ANON_PUBLIC_KEY";
+const SUPABASE_URL = "https://phbkememtdhzinfqrbjm.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_S497MGnXFmqOWYXZ8QbR0g_4oaunAGm";
 const WHATSAPP_NUMBER = "8801319953864";
 const configured = SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.includes("PASTE_");
 const db = configured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
