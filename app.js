@@ -31,7 +31,10 @@ const page = document.body.dataset.page;
 
 function toast(msg) {
   const el = $("#toast");
-  if (!el) return;
+  if (!el) {
+    console.log(msg);
+    return;
+  }
   el.textContent = msg;
   el.classList.add("show");
   setTimeout(() => el.classList.remove("show"), 2800);
@@ -60,7 +63,7 @@ let cart = getCart();
 function saveCart() {
   localStorage.setItem("bgs_cart", JSON.stringify(cart));
 
-  const n = cart.reduce((a, x) => a + x.qty, 0);
+  const n = cart.reduce((a, x) => a + Number(x.qty || 0), 0);
 
   document.querySelectorAll("#cart-count").forEach(e => {
     e.textContent = n;
@@ -157,9 +160,6 @@ function qtyChange(id, n) {
 // CHECKOUT
 // ==========================================
 
-// Database place_order function remains unchanged.
-// District, upazila and area are saved in the existing address field.
-
 function checkoutForm() {
   const f = $("#checkout-form");
   if (!f) return;
@@ -174,25 +174,11 @@ function checkoutForm() {
 
     const fd = new FormData(f);
 
-    const customerName = String(
-      fd.get("customer_name") || ""
-    ).trim();
-
-    const phone = String(
-      fd.get("phone") || ""
-    ).trim();
-
-    const district = String(
-      fd.get("district") || ""
-    ).trim();
-
-    const upazila = String(
-      fd.get("upazila") || ""
-    ).trim();
-
-    const area = String(
-      fd.get("area") || ""
-    ).trim();
+    const customerName = String(fd.get("customer_name") || "").trim();
+    const phone = String(fd.get("phone") || "").trim();
+    const district = String(fd.get("district") || "").trim();
+    const upazila = String(fd.get("upazila") || "").trim();
+    const area = String(fd.get("area") || "").trim();
 
     if (!customerName || !phone || !district || !upazila || !area) {
       toast("সবগুলো তথ্য পূরণ করুন");
@@ -218,17 +204,19 @@ function checkoutForm() {
 
     const order = {
       customer_name: customerName,
-      phone: phone,
-      address: address,
-      items: items,
-      total: total,
+      phone,
+      address,
+      items,
+      total,
       status: "pending"
     };
 
     const btn = f.querySelector('button[type="submit"]');
 
-    btn.disabled = true;
-    btn.textContent = "জমা হচ্ছে…";
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = "জমা হচ্ছে…";
+    }
 
     try {
       const { data, error } = await db.rpc(
@@ -271,12 +259,14 @@ function checkoutForm() {
       toast(
         err.message?.includes("STOCK")
           ? "দুঃখিত, পর্যাপ্ত স্টক নেই। কার্ট আপডেট করুন।"
-          : "অর্ডার জমা হয়নি। আবার চেষ্টা করুন বা WhatsApp-এ যোগাযোগ করুন।"
+          : "অর্ডার জমা হয়নি। আবার চেষ্টা করুন।"
       );
 
     } finally {
-      btn.disabled = false;
-      btn.textContent = "অর্ডার নিশ্চিত করুন (Cash on Delivery)";
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = "অর্ডার নিশ্চিত করুন (Cash on Delivery)";
+      }
     }
   });
 }
@@ -301,11 +291,8 @@ function renderCategories() {
     female.innerHTML = list.length
       ? list.map(c => `
         <button class="category-card" data-category="${esc(c.name)}">
-          <img
-            src="${esc(c.image_url || "")}"
-            alt="${esc(c.name)}"
-            loading="lazy"
-          >
+          <img src="${esc(c.image_url || "")}"
+               alt="${esc(c.name)}" loading="lazy">
           <h3>${esc(c.name)}</h3>
         </button>
       `).join("")
@@ -318,11 +305,8 @@ function renderCategories() {
     male.innerHTML = list.length
       ? list.map(c => `
         <button class="category-card" data-category="${esc(c.name)}">
-          <img
-            src="${esc(c.image_url || "")}"
-            alt="${esc(c.name)}"
-            loading="lazy"
-          >
+          <img src="${esc(c.image_url || "")}"
+               alt="${esc(c.name)}" loading="lazy">
           <h3>${esc(c.name)}</h3>
         </button>
       `).join("")
@@ -376,39 +360,27 @@ function renderProducts() {
         return `
           <div class="product-card">
             <a href="product.html?id=${encodeURIComponent(p.id)}">
-              <img
-                src="${esc(imgs[0] || "")}"
-                alt="${esc(p.name)}"
-                loading="lazy"
-              >
+              <img src="${esc(imgs[0] || "")}"
+                   alt="${esc(p.name)}" loading="lazy">
             </a>
 
             <div class="product-info">
               <h3>${esc(p.name)}</h3>
-
               <div class="price">৳${money(p.price)}</div>
-
               <div class="stock">
                 ${inStock ? `স্টক: ${p.stock}টি` : "স্টক শেষ"}
               </div>
 
               <div class="product-actions">
-                <button
-                  class="add-cart"
-                  data-add="${p.id}"
-                  ${!inStock ? "disabled" : ""}
-                >Add to Cart</button>
+                <button class="add-cart" data-add="${p.id}"
+                  ${!inStock ? "disabled" : ""}>Add to Cart</button>
 
-                <button
-                  class="buy-now"
-                  data-buy="${p.id}"
-                  ${!inStock ? "disabled" : ""}
-                >Buy Now</button>
+                <button class="buy-now" data-buy="${p.id}"
+                  ${!inStock ? "disabled" : ""}>Buy Now</button>
 
-                <button
-                  class="whatsapp-btn"
-                  data-wa="${p.id}"
-                >WhatsApp</button>
+                <button class="whatsapp-btn" data-wa="${p.id}">
+                  WhatsApp
+                </button>
               </div>
             </div>
           </div>
@@ -418,19 +390,14 @@ function renderProducts() {
 
   box.querySelectorAll("[data-add]").forEach(b => {
     b.onclick = () => {
-      const p = homeProducts.find(
-        x => String(x.id) === b.dataset.add
-      );
+      const p = homeProducts.find(x => String(x.id) === b.dataset.add);
       if (p) addItem(p);
     };
   });
 
   box.querySelectorAll("[data-buy]").forEach(b => {
     b.onclick = () => {
-      const p = homeProducts.find(
-        x => String(x.id) === b.dataset.buy
-      );
-
+      const p = homeProducts.find(x => String(x.id) === b.dataset.buy);
       if (!p) return;
 
       cart = [{
@@ -449,10 +416,7 @@ function renderProducts() {
 
   box.querySelectorAll("[data-wa]").forEach(b => {
     b.onclick = () => {
-      const p = homeProducts.find(
-        x => String(x.id) === b.dataset.wa
-      );
-
+      const p = homeProducts.find(x => String(x.id) === b.dataset.wa);
       if (!p) return;
 
       const msg =
@@ -510,9 +474,7 @@ async function loadHome() {
 }
 
 function maybeOpenCheckout() {
-  if (
-    new URLSearchParams(location.search).get("checkout") === "1"
-  ) {
+  if (new URLSearchParams(location.search).get("checkout") === "1") {
     renderCart();
     showModal("cart-modal");
   }
@@ -554,12 +516,8 @@ async function loadProduct() {
   box.innerHTML = `
     <div class="gallery">
       <div class="main-photo-wrap">
-        <img
-          id="main-photo"
-          class="main-photo"
-          src="${esc(imgs[0] || "")}"
-          alt="${esc(p.name)}"
-        >
+        <img id="main-photo" class="main-photo"
+             src="${esc(imgs[0] || "")}" alt="${esc(p.name)}">
         <button id="prev-photo" class="gallery-arrow prev">‹</button>
         <button id="next-photo" class="gallery-arrow next">›</button>
         <span class="photo-count" id="photo-count"></span>
@@ -577,8 +535,10 @@ async function loadProduct() {
       </div>
 
       <div class="detail-actions">
-        <button id="detail-cart" class="gold" ${!inStock ? "disabled" : ""}>Add to Cart</button>
-        <button id="buy-now" class="outline" ${!inStock ? "disabled" : ""}>Buy Now</button>
+        <button id="detail-cart" class="gold"
+          ${!inStock ? "disabled" : ""}>Add to Cart</button>
+        <button id="buy-now" class="outline"
+          ${!inStock ? "disabled" : ""}>Buy Now</button>
         <button id="detail-wa" class="whatsapp">WhatsApp</button>
       </div>
 
@@ -595,7 +555,8 @@ async function loadProduct() {
     $("#photo-count").textContent = `${current + 1} / ${imgs.length}`;
 
     $("#thumbs").innerHTML = imgs.map((u, i) => `
-      <button class="thumb ${i === current ? "active" : ""}" data-index="${i}">
+      <button class="thumb ${i === current ? "active" : ""}"
+              data-index="${i}">
         <img src="${esc(u)}" alt="ছবি ${i + 1}">
       </button>
     `).join("");
@@ -664,19 +625,30 @@ async function loadProduct() {
 
 let editingId = null;
 let currentUser = null;
+let adminProducts = [];
+let adminCategories = [];
 
 function setAdmin(on) {
   $("#login-area")?.classList.toggle("hidden", on);
   $("#dashboard")?.classList.toggle("hidden", !on);
 
   if (on) {
-    $("#admin-email").textContent = currentUser.email || "";
+    if ($("#admin-email")) {
+      $("#admin-email").textContent = currentUser?.email || "";
+    }
     loadAdminData();
   }
 }
 
+// Admin login verification
 async function requireAdmin() {
-  const { data } = await db.auth.getSession();
+  const { data, error } = await db.auth.getSession();
+
+  if (error) {
+    console.error(error);
+    setAdmin(false);
+    return;
+  }
 
   currentUser = data.session?.user || null;
 
@@ -691,23 +663,337 @@ async function requireAdmin() {
   setAdmin(true);
 }
 
-async function loadAdminData() {
-  await loadAdminProducts();
-  await loadOrders();
+// Admin navigation
+function initAdminNavigation() {
+  document.querySelectorAll("[data-admin-view]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const target = btn.dataset.adminView;
+
+      const sections = [
+        "admin-home",
+        "categories-section",
+        "products-section",
+        "orders-section",
+        "stock-section"
+      ];
+
+      sections.forEach(id => {
+        const section = $("#" + id);
+        if (section) {
+          section.classList.toggle("hidden", id !== target);
+        }
+      });
+
+      document.querySelectorAll("[data-admin-view]").forEach(b => {
+        b.classList.toggle("active", b === btn);
+      });
+
+      if (target === "stock-section") renderStock();
+      if (target === "categories-section") renderAdminCategories();
+      if (target === "products-section") loadAdminProducts();
+      if (target === "orders-section") loadOrders();
+    });
+  });
 }
 
+async function loadAdminData() {
+  await Promise.all([
+    loadAdminCategories(),
+    loadAdminProducts(),
+    loadOrders()
+  ]);
+
+  renderStock();
+  renderAdminCategories();
+  updateAdminSummary();
+}
+
+function updateAdminSummary() {
+  const productCount = adminProducts.length;
+  const orderCount = document.querySelectorAll("#admin-orders .order-row").length;
+
+  const p = $("#admin-product-count");
+  const o = $("#admin-order-count");
+
+  if (p) p.textContent = productCount;
+  if (o) o.textContent = orderCount;
+}
+
+// ==========================================
+// ADMIN CATEGORIES
+// ==========================================
+
+async function loadAdminCategories() {
+  const { data, error } = await db
+    .from("categories")
+    .select("*")
+    .order("sort_order", { ascending: true });
+
+  if (error) {
+    console.error("Categories:", error);
+    toast("ক্যাটাগরি লোড হয়নি");
+    return;
+  }
+
+  adminCategories = data || [];
+  updateProductCategoryOptions();
+}
+
+function updateProductCategoryOptions() {
+  const select = $("#product-category");
+  if (!select) return;
+
+  const current = select.value;
+
+  select.innerHTML =
+    '<option value="">ক্যাটাগরি নির্বাচন করুন</option>' +
+    adminCategories
+      .filter(c => c.is_active)
+      .map(c => `
+        <option value="${esc(c.name)}">${esc(c.name)}</option>
+      `).join("");
+
+  if (adminCategories.some(c => c.name === current && c.is_active)) {
+    select.value = current;
+  }
+}
+
+function renderAdminCategories() {
+  const female = $("#female-admin-categories");
+  const male = $("#male-admin-categories");
+
+  const makeCard = c => `
+    <div class="admin-category-card">
+      <div class="admin-category-image">
+        <img src="${esc(c.image_url || "")}"
+             alt="${esc(c.name)}"
+             onerror="this.style.display='none'">
+        <button type="button"
+                class="category-upload-btn"
+                data-cat-upload="${c.id}"
+                title="ছবি আপলোড">+</button>
+        <input type="file"
+               accept="image/*"
+               hidden
+               data-cat-file="${c.id}">
+      </div>
+
+      <div class="admin-category-info">
+        <b>${esc(c.name)}</b>
+        <button type="button"
+                class="category-rename-btn"
+                data-cat-rename="${c.id}"
+                title="নাম পরিবর্তন">✎</button>
+      </div>
+    </div>
+  `;
+
+  if (female) {
+    female.innerHTML = adminCategories
+      .filter(c => c.gender === "female")
+      .map(makeCard).join("") ||
+      '<p class="muted">কোনো ক্যাটাগরি নেই।</p>';
+  }
+
+  if (male) {
+    male.innerHTML = adminCategories
+      .filter(c => c.gender === "male")
+      .map(makeCard).join("") ||
+      '<p class="muted">কোনো ক্যাটাগরি নেই।</p>';
+  }
+
+  document.querySelectorAll("[data-cat-upload]").forEach(btn => {
+    btn.onclick = () => {
+      const input = document.querySelector(
+        `[data-cat-file="${btn.dataset.catUpload}"]`
+      );
+      input?.click();
+    };
+  });
+
+  document.querySelectorAll("[data-cat-file]").forEach(input => {
+    input.onchange = async () => {
+      const file = input.files?.[0];
+      if (!file) return;
+
+      await uploadCategoryImage(input.dataset.catFile, file);
+      input.value = "";
+    };
+  });
+
+  document.querySelectorAll("[data-cat-rename]").forEach(btn => {
+    btn.onclick = () => renameCategory(btn.dataset.catRename);
+  });
+}
+
+async function uploadCategoryImage(id, file) {
+  if (!file.type.startsWith("image/")) {
+    toast("শুধু ছবির ফাইল নির্বাচন করুন");
+    return;
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    toast("ছবির সাইজ ৫ MB-এর কম রাখুন");
+    return;
+  }
+
+  const category = adminCategories.find(
+    c => String(c.id) === String(id)
+  );
+
+  if (!category) return;
+
+  toast("ক্যাটাগরির ছবি আপলোড হচ্ছে…");
+
+  try {
+    const ext = (file.name.split(".").pop() || "jpg")
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, "");
+
+    const path =
+      `categories/${id}-${Date.now()}.${ext}`;
+
+    const { error: uploadError } = await db.storage
+      .from("product-images")
+      .upload(path, file, {
+        upsert: false,
+        contentType: file.type
+      });
+
+    if (uploadError) throw uploadError;
+
+    const publicUrl = db.storage
+      .from("product-images")
+      .getPublicUrl(path).data.publicUrl;
+
+    const { error: updateError } = await db
+      .from("categories")
+      .update({ image_url: publicUrl })
+      .eq("id", id);
+
+    if (updateError) throw updateError;
+
+    await loadAdminCategories();
+    renderAdminCategories();
+
+    toast("ক্যাটাগরির ছবি আপলোড হয়েছে");
+
+  } catch (err) {
+    console.error("Category image upload:", err);
+    toast("ছবি আপলোড হয়নি: " + (err.message || "Permission পরীক্ষা করুন"));
+  }
+}
+
+async function renameCategory(id) {
+  const category = adminCategories.find(
+    c => String(c.id) === String(id)
+  );
+
+  if (!category) return;
+
+  const newName = prompt(
+    "নতুন ক্যাটাগরির নাম লিখুন:",
+    category.name
+  );
+
+  if (newName === null) return;
+
+  const name = newName.trim();
+
+  if (!name) {
+    toast("ক্যাটাগরির নাম খালি রাখা যাবে না");
+    return;
+  }
+
+  if (name === category.name) return;
+
+  const duplicate = adminCategories.some(c =>
+    c.gender === category.gender &&
+    c.name.toLowerCase() === name.toLowerCase() &&
+    String(c.id) !== String(id)
+  );
+
+  if (duplicate) {
+    toast("এই নামে ক্যাটাগরি আগে থেকেই আছে");
+    return;
+  }
+
+  if (!confirm(
+    `ক্যাটাগরির নাম "${category.name}" থেকে "${name}" করবেন?\n\nএই ক্যাটাগরির পণ্যগুলোর নামও আপডেট হবে।`
+  )) return;
+
+  try {
+    // First update products belonging to this category.
+    const { error: productError } = await db
+      .from("products")
+      .update({ category: name })
+      .eq("category", category.name);
+
+    if (productError) throw productError;
+
+    // Then update category name.
+    const { error: categoryError } = await db
+      .from("categories")
+      .update({ name })
+      .eq("id", id);
+
+    if (categoryError) {
+      throw new Error(
+        "পণ্যের ক্যাটাগরি আপডেট হয়েছে, কিন্তু ক্যাটাগরির নাম আপডেট হয়নি: " +
+        categoryError.message
+      );
+    }
+
+    await loadAdminCategories();
+    await loadAdminProducts();
+    renderAdminCategories();
+
+    toast("ক্যাটাগরির নাম পরিবর্তন হয়েছে");
+
+  } catch (err) {
+    console.error("Rename category:", err);
+    toast("নাম পরিবর্তন হয়নি: " + err.message);
+  }
+}
+
+// ==========================================
+// ADMIN PRODUCTS
+// ==========================================
+
 async function loadAdminProducts() {
+  const box = $("#admin-products");
+  if (box) box.textContent = "পণ্য লোড হচ্ছে…";
+
   const { data, error } = await db
     .from("products")
     .select("*")
     .order("created_at", { ascending: false });
 
   if (error) {
-    $("#admin-products").textContent = "পণ্য তালিকা লোড হয়নি।";
+    if (box) box.textContent = "পণ্য তালিকা লোড হয়নি।";
+    console.error(error);
     return;
   }
 
-  $("#admin-products").innerHTML = (data || []).map(p => `
+  adminProducts = data || [];
+  renderAdminProducts();
+  renderStock();
+  updateAdminSummary();
+}
+
+function renderAdminProducts() {
+  const box = $("#admin-products");
+  if (!box) return;
+
+  const q = ($("#admin-product-search")?.value || "")
+    .trim()
+    .toLowerCase();
+
+  const filtered = adminProducts.filter(p =>
+    `${p.name} ${p.category || ""}`.toLowerCase().includes(q)
+  );
+
+  box.innerHTML = filtered.map(p => `
     <div class="admin-row">
       <div class="grow">
         <b>${esc(p.name)}</b>
@@ -721,34 +1007,39 @@ async function loadAdminProducts() {
       <button class="outline" data-edit="${p.id}">এডিট</button>
       <button class="outline" data-delete="${p.id}">ডিলিট</button>
     </div>
-  `).join("") || '<p class="muted">এখনো পণ্য যোগ করা হয়নি।</p>';
+  `).join("") || '<p class="muted">কোনো পণ্য পাওয়া যায়নি।</p>';
 
-  $("#admin-products").querySelectorAll("[data-edit]").forEach(b => {
-    b.onclick = () => editProduct(b.dataset.edit, data);
+  box.querySelectorAll("[data-edit]").forEach(b => {
+    b.onclick = () => editProduct(b.dataset.edit);
   });
 
-  $("#admin-products").querySelectorAll("[data-delete]").forEach(b => {
+  box.querySelectorAll("[data-delete]").forEach(b => {
     b.onclick = () => deleteProduct(b.dataset.delete);
   });
 }
 
-function editProduct(id, data) {
-  const p = data.find(x => String(x.id) === String(id));
+function editProduct(id) {
+  const p = adminProducts.find(x => String(x.id) === String(id));
   if (!p) return;
 
   editingId = p.id;
 
   const f = $("#product-form");
+  if (!f) return;
+
+  updateProductCategoryOptions();
 
   ["name", "category", "price", "old_price", "details", "stock"]
     .forEach(k => {
-      f.elements[k].value = p[k] ?? "";
+      if (f.elements[k]) f.elements[k].value = p[k] ?? "";
     });
 
-  $("#product-form-title").textContent =
-    "পণ্য এডিট করুন (নতুন ছবি যোগ করতে পারেন)";
+  if ($("#product-form-title")) {
+    $("#product-form-title").textContent =
+      "পণ্য এডিট করুন (নতুন ছবি যোগ করতে পারেন)";
+  }
 
-  $("#cancel-edit").classList.remove("hidden");
+  $("#cancel-edit")?.classList.remove("hidden");
 
   f.scrollIntoView({ behavior: "smooth" });
 }
@@ -762,78 +1053,12 @@ async function deleteProduct(id) {
     .eq("id", id);
 
   if (error) {
-    toast("ডিলিট হয়নি");
+    toast("ডিলিট হয়নি: " + error.message);
     return;
   }
 
   await loadAdminProducts();
   toast("পণ্য ডিলিট হয়েছে");
-}
-
-async function loadOrders() {
-  const { data, error } = await db
-    .from("orders")
-    .select("*")
-    .order("created_at", { ascending: false })
-    .limit(30);
-
-  if (error) {
-    $("#admin-orders").textContent = "অর্ডার লোড হয়নি।";
-    return;
-  }
-
-  $("#admin-orders").innerHTML = (data || []).map(o => `
-    <div class="order-row">
-      <div class="grow">
-        <b>অর্ডার #${o.id} · ${esc(o.customer_name)}</b>
-        · ${esc(o.phone)}
-        <div class="muted" style="white-space:pre-line">${esc(o.address)}</div>
-        <div class="muted">
-          ${(o.items || []).map(i =>
-            `${esc(i.name)} × ${i.quantity}`
-          ).join(", ")}
-          · ৳${money(o.total)}
-        </div>
-      </div>
-
-      <select data-order="${o.id}" data-current="${o.status}">
-        <option value="pending" ${o.status === "pending" ? "selected" : ""}>নতুন</option>
-        <option value="processing" ${o.status === "processing" ? "selected" : ""}>প্রসেসিং</option>
-        <option value="completed" ${o.status === "completed" ? "selected" : ""}>সম্পন্ন</option>
-        <option value="cancelled" ${o.status === "cancelled" ? "selected" : ""}>বাতিল</option>
-      </select>
-    </div>
-  `).join("") || '<p class="muted">এখনো কোনো অর্ডার আসেনি।</p>';
-
-  $("#admin-orders").querySelectorAll("[data-order]").forEach(s => {
-    s.onchange = async () => {
-      s.disabled = true;
-
-      const { error } = await db.rpc(
-        "update_order_status",
-        {
-          p_order_id: Number(s.dataset.order),
-          p_new_status: s.value
-        }
-      );
-
-      if (error) {
-        toast("অর্ডার আপডেট হয়নি: " + error.message);
-        s.value = s.dataset.current;
-      } else {
-        s.dataset.current = s.value;
-
-        toast(
-          s.value === "cancelled"
-            ? "অর্ডার বাতিল; স্টক ফেরত যোগ হয়েছে"
-            : "অর্ডার আপডেট হয়েছে"
-        );
-      }
-
-      s.disabled = false;
-      await loadAdminProducts();
-    };
-  });
 }
 
 async function loadExistingImages(id) {
@@ -862,14 +1087,23 @@ async function saveProduct(e) {
     return;
   }
 
+  const categoryName = String(fd.get("category") || "").trim();
+
+  if (!categoryName) {
+    toast("ক্যাটাগরি নির্বাচন করুন");
+    return;
+  }
+
   let urls = editingId
     ? await loadExistingImages(editingId)
     : [];
 
   const btn = f.querySelector('button[type="submit"]');
 
-  btn.disabled = true;
-  btn.textContent = "সংরক্ষণ হচ্ছে…";
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = "সংরক্ষণ হচ্ছে…";
+  }
 
   try {
     for (const file of files) {
@@ -897,8 +1131,8 @@ async function saveProduct(e) {
     }
 
     const payload = {
-      name: String(fd.get("name")).trim(),
-      category: fd.get("category"),
+      name: String(fd.get("name") || "").trim(),
+      category: categoryName,
       price: Number(fd.get("price")),
       old_price: fd.get("old_price")
         ? Number(fd.get("old_price"))
@@ -919,9 +1153,15 @@ async function saveProduct(e) {
     editingId = null;
     f.reset();
 
-    $("#product-form-title").textContent = "নতুন পণ্য যোগ করুন";
-    $("#cancel-edit").classList.add("hidden");
-    $("#admin-message").textContent = "পণ্য সংরক্ষণ হয়েছে।";
+    if ($("#product-form-title")) {
+      $("#product-form-title").textContent = "নতুন পণ্য যোগ করুন";
+    }
+
+    $("#cancel-edit")?.classList.add("hidden");
+
+    if ($("#admin-message")) {
+      $("#admin-message").textContent = "পণ্য সংরক্ষণ হয়েছে।";
+    }
 
     await loadAdminProducts();
     toast("পণ্য সংরক্ষণ হয়েছে");
@@ -929,19 +1169,136 @@ async function saveProduct(e) {
   } catch (err) {
     console.error("Save product failed:", err);
 
-    $("#admin-message").textContent =
-      "পণ্য সংরক্ষণ হয়নি। Supabase policy/Storage পরীক্ষা করুন।";
+    if ($("#admin-message")) {
+      $("#admin-message").textContent =
+        "পণ্য সংরক্ষণ হয়নি। Supabase policy/Storage পরীক্ষা করুন।";
+    }
 
-    toast("পণ্য সংরক্ষণ হয়নি");
+    toast("পণ্য সংরক্ষণ হয়নি: " + (err.message || ""));
 
   } finally {
-    btn.disabled = false;
-    btn.textContent = "পণ্য সংরক্ষণ করুন";
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = "পণ্য সংরক্ষণ করুন";
+    }
   }
 }
 
+// ==========================================
+// ADMIN ORDERS
+// ==========================================
+
+async function loadOrders() {
+  const box = $("#admin-orders");
+  if (!box) return;
+
+  box.textContent = "অর্ডার লোড হচ্ছে…";
+
+  const { data, error } = await db
+    .from("orders")
+    .select("*")
+    .order("created_at", { ascending: false })
+    .limit(30);
+
+  if (error) {
+    box.textContent = "অর্ডার লোড হয়নি।";
+    console.error(error);
+    return;
+  }
+
+  box.innerHTML = (data || []).map(o => `
+    <div class="order-row">
+      <div class="grow">
+        <b>অর্ডার #${o.id} · ${esc(o.customer_name)}</b>
+        · ${esc(o.phone)}
+        <div class="muted" style="white-space:pre-line">
+          ${esc(o.address)}
+        </div>
+        <div class="muted">
+          ${(o.items || []).map(i =>
+            `${esc(i.name)} × ${i.quantity}`
+          ).join(", ")}
+          · ৳${money(o.total)}
+        </div>
+      </div>
+
+      <select data-order="${o.id}" data-current="${esc(o.status)}">
+        <option value="pending" ${o.status === "pending" ? "selected" : ""}>নতুন</option>
+        <option value="processing" ${o.status === "processing" ? "selected" : ""}>প্রসেসিং</option>
+        <option value="completed" ${o.status === "completed" ? "selected" : ""}>সম্পন্ন</option>
+        <option value="cancelled" ${o.status === "cancelled" ? "selected" : ""}>বাতিল</option>
+      </select>
+    </div>
+  `).join("") || '<p class="muted">এখনো কোনো অর্ডার আসেনি।</p>';
+
+  box.querySelectorAll("[data-order]").forEach(s => {
+    s.onchange = async () => {
+      s.disabled = true;
+
+      const { error } = await db.rpc(
+        "update_order_status",
+        {
+          p_order_id: Number(s.dataset.order),
+          p_new_status: s.value
+        }
+      );
+
+      if (error) {
+        toast("অর্ডার আপডেট হয়নি: " + error.message);
+        s.value = s.dataset.current;
+      } else {
+        s.dataset.current = s.value;
+
+        toast(
+          s.value === "cancelled"
+            ? "অর্ডার বাতিল; স্টক ফেরত যোগ হয়েছে"
+            : "অর্ডার আপডেট হয়েছে"
+        );
+      }
+
+      s.disabled = false;
+      await loadAdminProducts();
+    };
+  });
+
+  updateAdminSummary();
+}
+
+// ==========================================
+// ADMIN STOCK
+// ==========================================
+
+function renderStock() {
+  const box = $("#admin-stock-list");
+  if (!box) return;
+
+  const list = [...adminProducts].sort(
+    (a, b) => Number(a.stock) - Number(b.stock)
+  );
+
+  box.innerHTML = list.map(p => `
+    <div class="admin-row">
+      <div class="grow">
+        <b>${esc(p.name)}</b>
+        <div class="muted">${esc(p.category)}</div>
+      </div>
+      <b>${Number(p.stock)}টি</b>
+      <span class="muted">
+        ${Number(p.stock) <= 0 ? "স্টক শেষ" :
+          Number(p.stock) <= 5 ? "স্টক কম" : "পর্যাপ্ত"}
+      </span>
+    </div>
+  `).join("") || '<p class="muted">কোনো পণ্য নেই।</p>';
+}
+
+// ==========================================
+// ADMIN LOGIN AND STARTUP
+// ==========================================
+
 function initAdmin() {
-  $("#login-form").addEventListener("submit", async e => {
+  initAdminNavigation();
+
+  $("#login-form")?.addEventListener("submit", async e => {
     e.preventDefault();
 
     const fd = new FormData(e.target);
@@ -951,38 +1308,54 @@ function initAdmin() {
       password: fd.get("password")
     });
 
-    if (error || data.user.id !== ADMIN_UID) {
+    if (error || data?.user?.id !== ADMIN_UID) {
       if (data?.user) await db.auth.signOut();
 
-      $("#admin-message").textContent =
-        "এই অ্যাকাউন্টের অ্যাডমিন অনুমতি নেই.";
+      if ($("#admin-message")) {
+        $("#admin-message").textContent =
+          "লগইন তথ্য ভুল অথবা এই অ্যাকাউন্টের অ্যাডমিন অনুমতি নেই।";
+      }
 
       return;
     }
 
     currentUser = data.user;
     e.target.reset();
+
+    if ($("#admin-message")) {
+      $("#admin-message").textContent = "";
+    }
+
     setAdmin(true);
   });
 
-  $("#logout").onclick = async () => {
+  $("#logout")?.addEventListener("click", async () => {
     await db.auth.signOut();
 
     currentUser = null;
     setAdmin(false);
 
     toast("লগআউট হয়েছে");
-  };
+  });
 
-  $("#product-form").addEventListener("submit", saveProduct);
+  $("#product-form")?.addEventListener("submit", saveProduct);
 
-  $("#cancel-edit").onclick = () => {
+  $("#cancel-edit")?.addEventListener("click", () => {
     editingId = null;
-    $("#product-form").reset();
 
-    $("#product-form-title").textContent = "নতুন পণ্য যোগ করুন";
-    $("#cancel-edit").classList.add("hidden");
-  };
+    $("#product-form")?.reset();
+
+    if ($("#product-form-title")) {
+      $("#product-form-title").textContent = "নতুন পণ্য যোগ করুন";
+    }
+
+    $("#cancel-edit")?.classList.add("hidden");
+  });
+
+  $("#admin-product-search")?.addEventListener(
+    "input",
+    renderAdminProducts
+  );
 
   requireAdmin();
 }
