@@ -1,8 +1,46 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="bn">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101010"><title>প্রোডাক্ট | BASTOB GOLPO SHOP</title><link rel="stylesheet" href="style.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ff6500">
+  <title>Product | BASTOB GOLPO SHOP</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
 <body data-page="product">
-<header class="topbar"><a class="brand" href="index.html"><span class="brand-mark">BGS</span><span>BASTOB GOLPO SHOP<small>STYLE • TRUST • QUALITY</small></span></a><nav><a href="index.html#shop">Shop</a><button id="cart-open" class="outline">কার্ট <b id="cart-count">0</b></button></nav></header>
-<main class="detail-wrap"><a class="back-link" href="index.html#shop">← সব পণ্যে ফিরে যান</a><div id="product-detail" class="detail-layout"><div class="empty">পণ্যের তথ্য লোড হচ্ছে…</div></div></main>
-<div id="cart-modal" class="modal hidden"><div class="modal-card"><button class="close" data-close="cart-modal">×</button><p class="eyebrow">YOUR CART</p><h2>আপনার কার্ট</h2><div id="cart-items"></div><div class="cart-total">মোট: ৳<b id="cart-total">0</b></div><form id="checkout-form" class="form-grid"><h3>অর্ডারের তথ্য</h3><input name="customer_name" placeholder="আপনার নাম" required maxlength="80"><input name="phone" placeholder="মোবাইল নম্বর" required maxlength="20"><textarea name="address" placeholder="সম্পূর্ণ ঠিকানা" required maxlength="500"></textarea><button class="gold" type="submit">অর্ডার নিশ্চিত করুন (Cash on Delivery)</button></form></div></div>
-<div id="toast" class="toast"></div><script src="app.js"></script></body></html>
+
+  <header class="site-header">
+    <a href="index.html" class="logo">
+      BASTOB <span>GOLPO SHOP</span>
+    </a>
+
+    <nav>
+      <a href="index.html">হোম</a>
+      <a href="index.html#categories">ক্যাটাগরি</a>
+      <a href="index.html#products">সকল পণ্য</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="breadcrumb">
+      <a href="index.html">হোম</a> › পণ্যের বিস্তারিত
+    </div>
+
+    <section id="product-detail">
+      <div class="empty">পণ্যের তথ্য লোড হচ্ছে...</div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <strong>BASTOB GOLPO SHOP</strong>
+    <p>আপনার পছন্দ, আমাদের অঙ্গীকার।</p>
+  </footer>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="app.js"></script>
+
+</body>
+</html>
