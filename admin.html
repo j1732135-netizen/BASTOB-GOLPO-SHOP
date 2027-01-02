@@ -1,169 +1,460 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="bn">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f47721">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111111">
+
 <title>Admin Panel | BASTOB GOLPO SHOP</title>
+
 <link rel="stylesheet" href="style.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 :root {
-  --bg:#fff8f2;
-  --panel:#ffffff;
-  --orange:#f47721;
-  --orange-dark:#df6414;
-  --text:#292929;
-  --muted:#777;
-  --line:#f0dfd2;
+  --bg:#101010;
+  --panel:#1b1b1b;
+  --panel2:#242424;
+  --orange:#ff7518;
+  --orange2:#ff913d;
+  --text:#f5f5f5;
+  --muted:#a5a5a5;
+  --line:#353535;
+  --danger:#e74c3c;
+  --green:#24b47e;
 }
+
+* {box-sizing:border-box}
+
 body[data-page="admin"] {
+  margin:0;
   background:var(--bg);
   color:var(--text);
+  padding-bottom:85px;
 }
+
+body[data-page="admin"] button,
+body[data-page="admin"] input,
+body[data-page="admin"] select,
+body[data-page="admin"] textarea {
+  font-family:inherit;
+}
+
 body[data-page="admin"] .topbar {
-  background:linear-gradient(110deg,#f47721,#ff9b45);
-  border:0;
+  background:#171717;
+  border-bottom:1px solid var(--line);
   color:white;
+  position:sticky;
+  top:0;
+  z-index:50;
 }
+
 body[data-page="admin"] .brand-mark {
+  background:var(--orange);
   color:white;
-  border-color:white;
+  border:0;
 }
+
 body[data-page="admin"] .brand small,
-body[data-page="admin"] .topbar nav>a {
-  color:white;
+body[data-page="admin"] .topbar nav a {
+  color:#ddd;
 }
+
 .admin-page {
   max-width:1100px;
   margin:auto;
-  padding:22px 14px 60px;
+  padding:18px 13px 35px;
 }
+
 .admin-card {
   width:100%;
   background:var(--panel);
   border:1px solid var(--line);
   border-radius:16px;
-  padding:22px;
-  box-shadow:0 5px 22px #8b4b1810;
+  padding:20px;
 }
+
 .admin-card h1 {
-  color:var(--orange-dark);
-  margin:4px 0 18px;
+  font-size:25px;
+  margin:5px 0 8px;
 }
+
 .admin-card h2 {
   font-size:19px;
-  color:#333;
-  margin:26px 0 14px;
+  margin:0 0 15px;
 }
-.admin-card .eyebrow {
+
+.eyebrow {
   color:var(--orange);
+  font-size:12px;
+  font-weight:700;
+  letter-spacing:1px;
 }
-.admin-card input,
-.admin-card select,
-.admin-card textarea {
-  background:#fff;
-  color:#222;
-  border:1px solid #e8d8cc;
+
+.muted {
+  color:var(--muted);
+}
+
+.small {
+  font-size:12px;
+}
+
+.hidden {
+  display:none !important;
+}
+
+#login-area {
+  max-width:450px;
+  margin:25px auto;
+}
+
+.form-grid {
+  display:grid;
+  gap:13px;
+  margin-top:18px;
+}
+
+body[data-page="admin"] input,
+body[data-page="admin"] select,
+body[data-page="admin"] textarea {
+  width:100%;
+  padding:12px;
   border-radius:9px;
+  background:#111;
+  color:white;
+  border:1px solid #414141;
+  outline:none;
 }
-.admin-card input:focus,
-.admin-card select:focus,
-.admin-card textarea:focus {
-  outline:2px solid #ffbd8d;
+
+body[data-page="admin"] input:focus,
+body[data-page="admin"] select:focus,
+body[data-page="admin"] textarea:focus {
+  border-color:var(--orange);
 }
-.admin-card button {
+
+body[data-page="admin"] input::placeholder,
+body[data-page="admin"] textarea::placeholder {
+  color:#888;
+}
+
+body[data-page="admin"] textarea {
+  min-height:100px;
+  resize:vertical;
+}
+
+body[data-page="admin"] button {
+  cursor:pointer;
+  border:0;
+  padding:11px 14px;
   border-radius:9px;
+  font-weight:600;
 }
-.admin-card .gold {
+
+body[data-page="admin"] button:disabled {
+  opacity:.5;
+  cursor:not-allowed;
+}
+
+.gold {
   background:var(--orange);
   color:white;
 }
-.admin-card .gold:hover {
-  background:var(--orange-dark);
+
+.gold:hover {
+  background:var(--orange2);
 }
-.admin-card .outline {
-  color:var(--orange-dark);
-  border:1px solid var(--orange);
-  background:white;
+
+.outline {
+  background:transparent;
+  border:1px solid var(--orange) !important;
+  color:var(--orange);
 }
+
+.danger {
+  background:#44201e;
+  color:#ff8277;
+  border:1px solid #71332e !important;
+}
+
 .admin-actions {
   display:flex;
   align-items:center;
   justify-content:space-between;
   gap:10px;
   flex-wrap:wrap;
-  padding:12px;
-  background:#fff4eb;
-  border-radius:10px;
+  background:var(--panel2);
+  padding:13px;
+  border-radius:11px;
 }
+
 .admin-nav {
   display:flex;
-  gap:9px;
-  flex-wrap:wrap;
-  margin:18px 0;
+  gap:8px;
+  overflow-x:auto;
+  padding:15px 0;
+  scrollbar-width:none;
 }
-.admin-nav a {
-  padding:9px 13px;
-  border-radius:8px;
-  background:#fff1e5;
-  color:#bd5310;
-  font-size:13px;
-  font-weight:600;
+
+.admin-nav button {
+  white-space:nowrap;
+  background:#292929;
+  color:#ddd;
+  border:1px solid var(--line);
+  font-size:12px;
 }
-.admin-nav a:hover {
+
+.admin-nav button.active {
   background:var(--orange);
   color:white;
+  border-color:var(--orange);
 }
+
 .admin-section {
+  margin-top:16px;
   padding:16px;
-  margin-top:18px;
+  background:#202020;
   border:1px solid var(--line);
-  border-radius:12px;
-  background:#fff;
-  scroll-margin-top:90px;
+  border-radius:13px;
+  scroll-margin-top:85px;
 }
-.admin-row,
-.order-row {
-  color:#333;
-  border-bottom:1px solid #f1e7df;
-  padding:13px 0;
+
+.section-heading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
   flex-wrap:wrap;
+  margin-bottom:15px;
 }
-.admin-row .muted,
-.order-row .muted {
-  color:#777;
+
+.section-heading h2 {
+  margin:0;
 }
-.admin-row button {
-  flex-shrink:0;
-}
-.file-label {
-  display:block;
-  padding:12px;
-  border:1px dashed #e7a16f;
-  border-radius:9px;
-  background:#fffaf6;
-}
-.notice {
-  color:#bd5310;
-}
-#login-area {
-  max-width:450px;
-}
-#login-form {
-  margin-top:18px;
-}
-#dashboard {
+
+.dashboard-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
   margin-top:15px;
 }
-@media(max-width:600px) {
-  .admin-card {padding:15px}
-  .admin-page {padding:14px 9px 40px}
-  .admin-nav {gap:7px}
-  .admin-nav a {padding:8px 10px}
-  .admin-row button {padding:7px 9px}
-  .order-row select {width:100%;max-width:100%}
+
+.dashboard-card {
+  background:#282828;
+  border:1px solid #393939;
+  border-radius:12px;
+  padding:15px;
+}
+
+.dashboard-card strong {
+  display:block;
+  color:var(--orange);
+  font-size:23px;
+  margin-top:8px;
+}
+
+.category-group {
+  margin-top:20px;
+}
+
+.category-group h3 {
+  font-size:16px;
+  margin-bottom:12px;
+}
+
+.category-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:11px;
+}
+
+.category-card {
+  min-width:0;
+  overflow:hidden;
+  background:#292929;
+  border:1px solid #414141;
+  border-radius:12px;
+}
+
+.category-image-wrap {
+  height:115px;
+  position:relative;
+  background:#333;
+  overflow:hidden;
+}
+
+.category-image {
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+}
+
+.category-placeholder {
+  height:100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#888;
+  font-size:30px;
+}
+
+.category-upload {
+  position:absolute;
+  top:7px;
+  right:7px;
+  width:34px;
+  height:34px;
+  padding:0 !important;
+  border-radius:50% !important;
+  background:var(--orange);
+  color:white;
+  font-size:23px;
+  line-height:1;
+}
+
+.category-info {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:5px;
+  padding:9px;
+}
+
+.category-name {
+  font-size:12px;
+  font-weight:600;
+  line-height:1.5;
+  overflow-wrap:anywhere;
+}
+
+.category-edit {
+  flex-shrink:0;
+  padding:7px !important;
+  background:#3b2a1d;
+  color:#ff9a50;
+}
+
+.admin-row,
+.order-row {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:13px 0;
+  border-bottom:1px solid var(--line);
+  flex-wrap:wrap;
+}
+
+.admin-row .grow,
+.order-row .grow {
+  flex:1;
+  min-width:150px;
+}
+
+.admin-row .muted,
+.order-row .muted {
+  font-size:12px;
+  line-height:1.7;
+}
+
+.order-row select {
+  max-width:170px;
+}
+
+.file-label {
+  display:block;
+  padding:13px;
+  background:#292929;
+  border:1px dashed var(--orange);
+  border-radius:9px;
+  color:#ddd;
+}
+
+.file-label input {
+  margin-top:10px;
+}
+
+.two {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+
+.notice {
+  color:var(--orange2);
+  min-height:20px;
+  margin-top:12px;
+}
+
+.admin-bottom-nav {
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  z-index:100;
+  display:flex;
+  justify-content:center;
+  gap:15px;
+  padding:10px;
+  background:#191919;
+  border-top:1px solid #383838;
+}
+
+.admin-bottom-nav button {
+  min-width:110px;
+  background:#292929;
+  color:white;
+}
+
+.admin-bottom-nav .add-main {
+  background:var(--orange);
+  color:white;
+  font-size:17px;
+}
+
+.empty-admin {
+  text-align:center;
+  color:var(--muted);
+  padding:20px 5px;
+}
+
+@media(min-width:650px) {
+  .category-grid {
+    grid-template-columns:repeat(4,minmax(0,1fr));
+  }
+
+  .category-image-wrap {
+    height:145px;
+  }
+
+  .dashboard-grid {
+    grid-template-columns:repeat(4,minmax(0,1fr));
+  }
+
+  .admin-page {
+    padding:25px 20px 45px;
+  }
+}
+
+@media(max-width:420px) {
+  .admin-card {
+    padding:14px;
+  }
+
+  .admin-section {
+    padding:12px;
+  }
+
+  .two {
+    grid-template-columns:1fr;
+  }
+
+  .category-image-wrap {
+    height:100px;
+  }
+
+  .category-name {
+    font-size:11px;
+  }
 }
 </style>
 </head>
@@ -173,12 +464,14 @@ body[data-page="admin"] .topbar nav>a {
 <header class="topbar">
   <a class="brand" href="index.html">
     <span class="brand-mark">BGS</span>
-    <span>BASTOB GOLPO SHOP
+    <span>
+      BASTOB GOLPO SHOP
       <small>ADMIN MANAGEMENT</small>
     </span>
   </a>
+
   <nav>
-    <a href="index.html">কাস্টমার ওয়েবসাইট</a>
+    <a href="index.html">কাস্টমার সাইট</a>
   </nav>
 </header>
 
@@ -186,56 +479,206 @@ body[data-page="admin"] .topbar nav>a {
 <section class="admin-card">
 
   <p class="eyebrow">BASTOB GOLPO SHOP · MANAGEMENT</p>
-  <h1>Admin Panel</h1>
+  <h1>Admin Dashboard</h1>
 
   <!-- LOGIN -->
+
   <div id="login-area">
     <p class="muted">অনুমোদিত অ্যাডমিন অ্যাকাউন্ট দিয়ে লগইন করুন।</p>
 
     <form id="login-form" class="form-grid">
-      <input name="email" type="email"
-        placeholder="Admin email" required
-        autocomplete="username">
 
-      <input name="password" type="password"
-        placeholder="Password" required
-        autocomplete="current-password">
+      <input
+        name="email"
+        type="email"
+        placeholder="Admin Email"
+        autocomplete="username"
+        required
+      >
 
-      <button class="gold" type="submit">লগইন করুন</button>
+      <input
+        name="password"
+        type="password"
+        placeholder="Password"
+        autocomplete="current-password"
+        required
+      >
+
+      <button class="gold" type="submit">
+        লগইন করুন
+      </button>
+
     </form>
   </div>
 
   <!-- DASHBOARD -->
+
   <div id="dashboard" class="hidden">
 
     <div class="admin-actions">
       <span id="admin-email" class="muted"></span>
+
       <button id="logout" class="outline" type="button">
         লগআউট
       </button>
     </div>
 
     <!-- NAVIGATION -->
+
     <nav class="admin-nav">
-      <a href="#product-form-section">+ পণ্য যোগ</a>
-      <a href="#products-section">পণ্য তালিকা</a>
-      <a href="#orders-section">অর্ডার</a>
-      <a href="#stock-section">স্টক</a>
-      <a href="index.html">কাস্টমার সাইট</a>
+      <button type="button" class="active" data-admin-view="admin-home">
+        Home
+      </button>
+
+      <button type="button" data-admin-view="categories-section">
+        Categories
+      </button>
+
+      <button type="button" data-admin-view="products-section">
+        Products
+      </button>
+
+      <button type="button" data-admin-view="orders-section">
+        Orders
+      </button>
+
+      <button type="button" data-admin-view="stock-section">
+        Stock
+      </button>
     </nav>
 
+    <!-- HOME -->
+
+    <section class="admin-section" id="admin-home">
+
+      <div class="section-heading">
+        <h2>স্বাগতম, Admin</h2>
+      </div>
+
+      <p class="muted">
+        BASTOB GOLPO SHOP-এর পণ্য ও ক্যাটাগরি পরিচালনা করুন।
+      </p>
+
+      <div class="dashboard-grid">
+
+        <div class="dashboard-card">
+          <span class="muted">পণ্য ব্যবস্থাপনা</span>
+          <strong>Products</strong>
+        </div>
+
+        <div class="dashboard-card">
+          <span class="muted">অর্ডার ব্যবস্থাপনা</span>
+          <strong>Orders</strong>
+        </div>
+
+        <div class="dashboard-card">
+          <span class="muted">ক্যাটাগরি</span>
+          <strong>16</strong>
+        </div>
+
+        <div class="dashboard-card">
+          <span class="muted">স্টক</span>
+          <strong>Stock</strong>
+        </div>
+
+      </div>
+
+      <div class="admin-section">
+        <h2>দ্রুত কাজ</h2>
+
+        <button
+          class="gold"
+          type="button"
+          data-admin-view="product-form-section"
+        >
+          + নতুন পণ্য যোগ করুন
+        </button>
+
+        <button
+          class="outline"
+          type="button"
+          data-admin-view="categories-section"
+        >
+          ক্যাটাগরি পরিচালনা
+        </button>
+      </div>
+
+    </section>
+
+    <!-- CATEGORIES -->
+
+    <section class="admin-section" id="categories-section">
+
+      <div class="section-heading">
+        <h2>ক্যাটাগরি ব্যবস্থাপনা</h2>
+      </div>
+
+      <p class="muted small">
+        + বাটনে চাপ দিয়ে Gallery থেকে ক্যাটাগরির ছবি যোগ করুন।
+        পেন্সিল বাটনে চাপ দিয়ে ক্যাটাগরির নাম পরিবর্তন করুন।
+      </p>
+
+      <!-- FEMALE -->
+
+      <div class="category-group">
+
+        <h3>নারীদের পণ্য (Female)</h3>
+
+        <div
+          id="female-admin-categories"
+          class="category-grid"
+        >
+          <div class="empty-admin">
+            ক্যাটাগরি লোড হচ্ছে...
+          </div>
+        </div>
+
+      </div>
+
+      <!-- MALE -->
+
+      <div class="category-group">
+
+        <h3>পুরুষদের পণ্য (Male)</h3>
+
+        <div
+          id="male-admin-categories"
+          class="category-grid"
+        >
+          <div class="empty-admin">
+            ক্যাটাগরি লোড হচ্ছে...
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
     <!-- PRODUCT FORM -->
-    <section class="admin-section" id="product-form-section">
-      <h2 id="product-form-title">নতুন পণ্য যোগ করুন</h2>
+
+    <section
+      class="admin-section"
+      id="product-form-section"
+    >
+
+      <h2 id="product-form-title">
+        নতুন পণ্য যোগ করুন
+      </h2>
 
       <form id="product-form" class="form-grid">
 
-        <input name="name"
+        <input
+          name="name"
           placeholder="পণ্যের নাম"
-          required maxlength="150">
+          maxlength="150"
+          required
+        >
 
-        <label class="muted">পণ্যের ক্যাটাগরি</label>
-        <select name="category" required>
+        <label class="muted small">
+          পণ্যের ক্যাটাগরি
+        </label>
+
+        <select name="category" id="product-category" required>
           <optgroup label="নারীদের পণ্য">
             <option value="রেডিমেড থ্রিপিস">রেডিমেড থ্রিপিস</option>
             <option value="গাউন ও কুর্তি">গাউন ও কুর্তি</option>
@@ -260,83 +703,163 @@ body[data-page="admin"] .topbar nav>a {
         </select>
 
         <div class="two">
-          <input name="price" type="number"
-            min="0" step="0.01"
-            placeholder="বিক্রয় মূল্য" required>
 
-          <input name="old_price" type="number"
-            min="0" step="0.01"
-            placeholder="আগের মূল্য (ঐচ্ছিক)">
+          <input
+            name="price"
+            type="number"
+            min="0"
+            step="0.01"
+            placeholder="বিক্রয় মূল্য"
+            required
+          >
+
+          <input
+            name="old_price"
+            type="number"
+            min="0"
+            step="0.01"
+            placeholder="আগের মূল্য (ঐচ্ছিক)"
+          >
+
         </div>
 
-        <textarea name="details"
-          placeholder="পণ্যের বিস্তারিত বিবরণ"></textarea>
+        <textarea
+          name="details"
+          placeholder="পণ্যের বিস্তারিত বিবরণ"
+        ></textarea>
 
-        <input name="stock" type="number"
-          min="0" step="1" value="0"
-          placeholder="স্টক সংখ্যা">
+        <input
+          name="stock"
+          type="number"
+          min="0"
+          step="1"
+          value="0"
+          placeholder="স্টক সংখ্যা"
+        >
 
         <label class="file-label">
           পণ্যের এক বা একাধিক ছবি নির্বাচন করুন
-          <input name="images" type="file"
-            accept="image/*" multiple>
+
+          <input
+            name="images"
+            type="file"
+            accept="image/*"
+            multiple
+          >
         </label>
 
         <p class="muted small">
           প্রতিটি ছবি ৫ MB-এর মধ্যে রাখুন।
-          একসঙ্গে একাধিক ছবি যোগ করা যাবে।
         </p>
 
         <button class="gold" type="submit">
           পণ্য সংরক্ষণ করুন
         </button>
 
-        <button id="cancel-edit" type="button"
-          class="outline hidden">
+        <button
+          id="cancel-edit"
+          type="button"
+          class="outline hidden"
+        >
           এডিট বাতিল
         </button>
 
       </form>
+
     </section>
 
     <!-- PRODUCTS -->
+
     <section class="admin-section" id="products-section">
-      <h2>পণ্য ব্যবস্থাপনা</h2>
-      <p class="muted">
-        এখানে যোগ করা পণ্য দেখা, এডিট ও ডিলিট করতে পারবেন।
-      </p>
-      <div id="admin-products"></div>
+
+      <div class="section-heading">
+        <h2>পণ্য ব্যবস্থাপনা</h2>
+      </div>
+
+      <input
+        id="admin-product-search"
+        type="search"
+        placeholder="পণ্যের নাম দিয়ে খুঁজুন..."
+      >
+
+      <div id="admin-products">
+        <div class="empty-admin">
+          পণ্য লোড হচ্ছে...
+        </div>
+      </div>
+
     </section>
 
     <!-- ORDERS -->
+
     <section class="admin-section" id="orders-section">
+
       <h2>অর্ডার ব্যবস্থাপনা</h2>
-      <p class="muted">
-        কাস্টমারের অর্ডার ও অর্ডারের অবস্থা এখানে দেখুন।
-      </p>
-      <div id="admin-orders"></div>
+
+      <div id="admin-orders">
+        <div class="empty-admin">
+          অর্ডার লোড হচ্ছে...
+        </div>
+      </div>
+
     </section>
 
     <!-- STOCK -->
+
     <section class="admin-section" id="stock-section">
+
       <h2>স্টক ব্যবস্থাপনা</h2>
+
       <p class="muted">
         পণ্যের স্টক সংখ্যা পণ্য এডিট করার মাধ্যমে পরিবর্তন করুন।
-        নতুন অর্ডার ও বাতিল অর্ডারের স্টক আগের ডাটাবেস
-        ব্যবস্থাপনা অনুযায়ী পরিচালিত হবে।
+        নতুন অর্ডার ও বাতিল অর্ডারের স্টক ডাটাবেসের নিয়ম অনুযায়ী
+        পরিচালিত হবে।
       </p>
+
+      <div id="admin-stock-list">
+        <div class="empty-admin">
+          স্টক তালিকা লোড হওয়ার অপেক্ষায়...
+        </div>
+      </div>
+
     </section>
 
   </div>
 
-  <p id="admin-message" class="notice"
-    role="status" aria-live="polite"></p>
+  <p
+    id="admin-message"
+    class="notice"
+    role="status"
+    aria-live="polite"
+  ></p>
 
 </section>
 </main>
 
+<!-- BOTTOM NAVIGATION -->
+
+<div id="admin-bottom-nav" class="admin-bottom-nav hidden">
+
+  <button
+    type="button"
+    data-admin-view="admin-home"
+  >
+    <span>⌂</span> Home
+  </button>
+
+  <button
+    type="button"
+    class="add-main"
+    data-admin-view="product-form-section"
+  >
+    + পণ্য যোগ
+  </button>
+
+</div>
+
 <div id="toast" class="toast"></div>
 
 <script src="app.js"></script>
+
 </body>
 </html>
