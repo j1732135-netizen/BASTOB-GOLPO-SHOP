@@ -1,16 +1,342 @@
 <!doctype html>
 <html lang="bn">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101010"><title>Admin | BASTOB GOLPO SHOP</title><link rel="stylesheet" href="style.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f47721">
+<title>Admin Panel | BASTOB GOLPO SHOP</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+  --bg:#fff8f2;
+  --panel:#ffffff;
+  --orange:#f47721;
+  --orange-dark:#df6414;
+  --text:#292929;
+  --muted:#777;
+  --line:#f0dfd2;
+}
+body[data-page="admin"] {
+  background:var(--bg);
+  color:var(--text);
+}
+body[data-page="admin"] .topbar {
+  background:linear-gradient(110deg,#f47721,#ff9b45);
+  border:0;
+  color:white;
+}
+body[data-page="admin"] .brand-mark {
+  color:white;
+  border-color:white;
+}
+body[data-page="admin"] .brand small,
+body[data-page="admin"] .topbar nav>a {
+  color:white;
+}
+.admin-page {
+  max-width:1100px;
+  margin:auto;
+  padding:22px 14px 60px;
+}
+.admin-card {
+  width:100%;
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:22px;
+  box-shadow:0 5px 22px #8b4b1810;
+}
+.admin-card h1 {
+  color:var(--orange-dark);
+  margin:4px 0 18px;
+}
+.admin-card h2 {
+  font-size:19px;
+  color:#333;
+  margin:26px 0 14px;
+}
+.admin-card .eyebrow {
+  color:var(--orange);
+}
+.admin-card input,
+.admin-card select,
+.admin-card textarea {
+  background:#fff;
+  color:#222;
+  border:1px solid #e8d8cc;
+  border-radius:9px;
+}
+.admin-card input:focus,
+.admin-card select:focus,
+.admin-card textarea:focus {
+  outline:2px solid #ffbd8d;
+}
+.admin-card button {
+  border-radius:9px;
+}
+.admin-card .gold {
+  background:var(--orange);
+  color:white;
+}
+.admin-card .gold:hover {
+  background:var(--orange-dark);
+}
+.admin-card .outline {
+  color:var(--orange-dark);
+  border:1px solid var(--orange);
+  background:white;
+}
+.admin-actions {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+  padding:12px;
+  background:#fff4eb;
+  border-radius:10px;
+}
+.admin-nav {
+  display:flex;
+  gap:9px;
+  flex-wrap:wrap;
+  margin:18px 0;
+}
+.admin-nav a {
+  padding:9px 13px;
+  border-radius:8px;
+  background:#fff1e5;
+  color:#bd5310;
+  font-size:13px;
+  font-weight:600;
+}
+.admin-nav a:hover {
+  background:var(--orange);
+  color:white;
+}
+.admin-section {
+  padding:16px;
+  margin-top:18px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:#fff;
+  scroll-margin-top:90px;
+}
+.admin-row,
+.order-row {
+  color:#333;
+  border-bottom:1px solid #f1e7df;
+  padding:13px 0;
+  flex-wrap:wrap;
+}
+.admin-row .muted,
+.order-row .muted {
+  color:#777;
+}
+.admin-row button {
+  flex-shrink:0;
+}
+.file-label {
+  display:block;
+  padding:12px;
+  border:1px dashed #e7a16f;
+  border-radius:9px;
+  background:#fffaf6;
+}
+.notice {
+  color:#bd5310;
+}
+#login-area {
+  max-width:450px;
+}
+#login-form {
+  margin-top:18px;
+}
+#dashboard {
+  margin-top:15px;
+}
+@media(max-width:600px) {
+  .admin-card {padding:15px}
+  .admin-page {padding:14px 9px 40px}
+  .admin-nav {gap:7px}
+  .admin-nav a {padding:8px 10px}
+  .admin-row button {padding:7px 9px}
+  .order-row select {width:100%;max-width:100%}
+}
+</style>
+</head>
+
 <body data-page="admin">
-<header class="topbar"><a class="brand" href="index.html"><span class="brand-mark">BGS</span><span>BASTOB GOLPO SHOP<small>STORE MANAGEMENT</small></span></a><nav><a href="index.html">কাস্টমার ওয়েবসাইট</a></nav></header>
-<main class="admin-page"><section class="admin-card page-card"><p class="eyebrow">PRIVATE STORE MANAGEMENT</p><h1>Admin Panel</h1>
-<div id="login-area"><p class="muted">অনুমোদিত অ্যাডমিন অ্যাকাউন্ট দিয়ে লগইন করুন।</p><form id="login-form" class="form-grid"><input name="email" type="email" placeholder="Admin email" required autocomplete="username"><input name="password" type="password" placeholder="Password" required autocomplete="current-password"><button class="gold" type="submit">লগইন</button></form></div>
-<div id="dashboard" class="hidden"><div class="admin-actions"><span id="admin-email" class="muted"></span><button id="logout" class="outline">লগআউট</button></div>
-<h2 id="product-form-title">নতুন পণ্য যোগ করুন</h2><form id="product-form" class="form-grid">
-<input name="name" placeholder="পণ্যের নাম" required maxlength="150"><select name="category" required><option value="পুরুষ">পুরুষ</option><option value="নারী">নারী</option></select>
-<div class="two"><input name="price" type="number" min="0" step="0.01" placeholder="বিক্রয় মূল্য" required><input name="old_price" type="number" min="0" step="0.01" placeholder="আগের মূল্য (ঐচ্ছিক)"></div>
-<textarea name="details" placeholder="পণ্যের বিস্তারিত বিবরণ"></textarea><input name="stock" type="number" min="0" step="1" value="0" placeholder="স্টক সংখ্যা">
-<label class="file-label">পণ্যের এক বা একাধিক ছবি নির্বাচন করুন<input name="images" type="file" accept="image/*" multiple></label><p class="muted small">একসঙ্গে একাধিক ছবি নির্বাচন করা যাবে। প্রতিটি ছবি ৫ MB-এর মধ্যে রাখুন। মোট ছবির সংখ্যা স্টোরেজের জায়গার ওপর নির্ভর করবে।</p>
-<button class="gold" type="submit">পণ্য সংরক্ষণ করুন</button><button id="cancel-edit" type="button" class="outline hidden">এডিট বাতিল</button></form>
-<h2>পণ্য তালিকা</h2><div id="admin-products"></div><h2>সাম্প্রতিক অর্ডার</h2><div id="admin-orders"></div></div><p id="admin-message" class="notice" role="status"></p></section></main>
-<div id="toast" class="toast"></div><script src="app.js"></script></body></html>
+
+<header class="topbar">
+  <a class="brand" href="index.html">
+    <span class="brand-mark">BGS</span>
+    <span>BASTOB GOLPO SHOP
+      <small>ADMIN MANAGEMENT</small>
+    </span>
+  </a>
+  <nav>
+    <a href="index.html">কাস্টমার ওয়েবসাইট</a>
+  </nav>
+</header>
+
+<main class="admin-page">
+<section class="admin-card">
+
+  <p class="eyebrow">BASTOB GOLPO SHOP · MANAGEMENT</p>
+  <h1>Admin Panel</h1>
+
+  <!-- LOGIN -->
+  <div id="login-area">
+    <p class="muted">অনুমোদিত অ্যাডমিন অ্যাকাউন্ট দিয়ে লগইন করুন।</p>
+
+    <form id="login-form" class="form-grid">
+      <input name="email" type="email"
+        placeholder="Admin email" required
+        autocomplete="username">
+
+      <input name="password" type="password"
+        placeholder="Password" required
+        autocomplete="current-password">
+
+      <button class="gold" type="submit">লগইন করুন</button>
+    </form>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="dashboard" class="hidden">
+
+    <div class="admin-actions">
+      <span id="admin-email" class="muted"></span>
+      <button id="logout" class="outline" type="button">
+        লগআউট
+      </button>
+    </div>
+
+    <!-- NAVIGATION -->
+    <nav class="admin-nav">
+      <a href="#product-form-section">+ পণ্য যোগ</a>
+      <a href="#products-section">পণ্য তালিকা</a>
+      <a href="#orders-section">অর্ডার</a>
+      <a href="#stock-section">স্টক</a>
+      <a href="index.html">কাস্টমার সাইট</a>
+    </nav>
+
+    <!-- PRODUCT FORM -->
+    <section class="admin-section" id="product-form-section">
+      <h2 id="product-form-title">নতুন পণ্য যোগ করুন</h2>
+
+      <form id="product-form" class="form-grid">
+
+        <input name="name"
+          placeholder="পণ্যের নাম"
+          required maxlength="150">
+
+        <label class="muted">পণ্যের ক্যাটাগরি</label>
+        <select name="category" required>
+          <optgroup label="নারীদের পণ্য">
+            <option value="রেডিমেড থ্রিপিস">রেডিমেড থ্রিপিস</option>
+            <option value="গাউন ও কুর্তি">গাউন ও কুর্তি</option>
+            <option value="শাড়ি">শাড়ি</option>
+            <option value="Lingerie">Lingerie</option>
+            <option value="লেহেঙ্গা ও পার্টি">লেহেঙ্গা ও পার্টি</option>
+            <option value="হিজাব ও নিকাব">হিজাব ও নিকাব</option>
+            <option value="বোরকা">বোরকা</option>
+            <option value="পার্স ব্যাগ">পার্স ব্যাগ</option>
+          </optgroup>
+
+          <optgroup label="পুরুষদের পণ্য">
+            <option value="Drop Shoulder Premium Quality">Drop Shoulder Premium Quality</option>
+            <option value="Premium Quality All T-Shirt">Premium Quality All T-Shirt</option>
+            <option value="Baggy Pant ও All Pant">Baggy Pant ও All Pant</option>
+            <option value="Underwear">Underwear</option>
+            <option value="All T Shirt">All T Shirt</option>
+            <option value="Shirt Combo">Shirt Combo</option>
+            <option value="Embro Panjabi">Embro Panjabi</option>
+            <option value="Panjabi Combo">Panjabi Combo</option>
+          </optgroup>
+        </select>
+
+        <div class="two">
+          <input name="price" type="number"
+            min="0" step="0.01"
+            placeholder="বিক্রয় মূল্য" required>
+
+          <input name="old_price" type="number"
+            min="0" step="0.01"
+            placeholder="আগের মূল্য (ঐচ্ছিক)">
+        </div>
+
+        <textarea name="details"
+          placeholder="পণ্যের বিস্তারিত বিবরণ"></textarea>
+
+        <input name="stock" type="number"
+          min="0" step="1" value="0"
+          placeholder="স্টক সংখ্যা">
+
+        <label class="file-label">
+          পণ্যের এক বা একাধিক ছবি নির্বাচন করুন
+          <input name="images" type="file"
+            accept="image/*" multiple>
+        </label>
+
+        <p class="muted small">
+          প্রতিটি ছবি ৫ MB-এর মধ্যে রাখুন।
+          একসঙ্গে একাধিক ছবি যোগ করা যাবে।
+        </p>
+
+        <button class="gold" type="submit">
+          পণ্য সংরক্ষণ করুন
+        </button>
+
+        <button id="cancel-edit" type="button"
+          class="outline hidden">
+          এডিট বাতিল
+        </button>
+
+      </form>
+    </section>
+
+    <!-- PRODUCTS -->
+    <section class="admin-section" id="products-section">
+      <h2>পণ্য ব্যবস্থাপনা</h2>
+      <p class="muted">
+        এখানে যোগ করা পণ্য দেখা, এডিট ও ডিলিট করতে পারবেন।
+      </p>
+      <div id="admin-products"></div>
+    </section>
+
+    <!-- ORDERS -->
+    <section class="admin-section" id="orders-section">
+      <h2>অর্ডার ব্যবস্থাপনা</h2>
+      <p class="muted">
+        কাস্টমারের অর্ডার ও অর্ডারের অবস্থা এখানে দেখুন।
+      </p>
+      <div id="admin-orders"></div>
+    </section>
+
+    <!-- STOCK -->
+    <section class="admin-section" id="stock-section">
+      <h2>স্টক ব্যবস্থাপনা</h2>
+      <p class="muted">
+        পণ্যের স্টক সংখ্যা পণ্য এডিট করার মাধ্যমে পরিবর্তন করুন।
+        নতুন অর্ডার ও বাতিল অর্ডারের স্টক আগের ডাটাবেস
+        ব্যবস্থাপনা অনুযায়ী পরিচালিত হবে।
+      </p>
+    </section>
+
+  </div>
+
+  <p id="admin-message" class="notice"
+    role="status" aria-live="polite"></p>
+
+</section>
+</main>
+
+<div id="toast" class="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
